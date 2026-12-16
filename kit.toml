@@ -1,0 +1,21 @@
+[[kit]]
+name = "Notas"
+ruta = "t/note/index.html"
+icon = "N"
+color = "#3B82F6"
+desc = "Bloc rápido con guardado local"
+
+[[kit]]
+name = "Calculadora"
+ruta = "t/calc/index.html"
+icon = "C"
+color = "#10B981"
+desc = "Cálculos rápidos e historial"
+
+[[kit]]
+name = "Nano Lens"
+ruta = "t/lens/index.html"
+icon = "L"
+color = "#8B5CF6"
+desc = "OCR, escáner QR y generador QR
+"
