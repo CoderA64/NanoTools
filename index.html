@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nano Tools</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --surface: #181b23;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #262b36;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.25rem;
+    }
+
+    header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .search-box {
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    main {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent, #6366f1);
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--accent, #6366f1);
+      box-shadow: 0 6px 14px color-mix(in srgb, var(--accent, #6366f1) 35%, transparent);
+    }
+
+    .card-body h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-body p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Nano Tools</h1>
+      <span class="badge">100 % local · Sin servidor</span>
+    </div>
+    <div class="search-box">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Buscar herramienta..."
+        autocomplete="off"
+      />
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid"></div>
+    <p id="status" class="status">Cargando herramientas...</p>
+  </main>
+
+  <footer>
+    Tus datos nunca salen de tu dispositivo.
+  </footer>
+
+  <script>
+    /**
+     * Parser minimalista para bloques [[kit]] en formato TOML.
+     */
+    function parseKitToml(tomlText) {
+      const tools = [];
+      let current = null;
+
+      const lines = tomlText.split(/\r?\n/);
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith("#")) continue;
+
+        if (line === "[[kit]]") {
+          if (current) tools.push(current);
+          current = {};
+          continue;
+        }
+
+        const match = line.match(/^([a-zA-Z0-9_-]+)\s*=\s*"(.*)"$/);
+        if (match && current) {
+          const [, key, value] = match;
+          current[key] = value;
+        }
+      }
+
+      if (current) tools.push(current);
+      return tools;
+    }
+
+    const gridEl = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const searchInput = document.getElementById("searchInput");
+
+    let allTools = [];
+
+    function renderTools(tools) {
+      gridEl.innerHTML = "";
+
+      if (tools.length === 0) {
+        statusEl.textContent = "No se encontraron herramientas.";
+        statusEl.style.display = "block";
+        return;
+      }
+
+      statusEl.style.display = "none";
+
+      for (const tool of tools) {
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = tool.ruta || "#";
+        card.style.setProperty("--accent", tool.color || "#6366f1");
+
+        const icon = document.createElement("div");
+        icon.className = "card-icon";
+        icon.textContent = tool.icon || (tool.name ? tool.name[0].toUpperCase() : "?");
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("h2");
+        title.textContent = tool.name || "Sin nombre";
+
+        const desc = document.createElement("p");
+        desc.textContent = tool.desc || "";
+
+        body.appendChild(title);
+        body.appendChild(desc);
+        card.appendChild(icon);
+        card.appendChild(body);
+        gridEl.appendChild(card);
+      }
+    }
+
+    async function init() {
+      try {
+        const response = await fetch("kit.toml");
+        if (!response.ok) throw new Error("No se pudo leer kit.toml");
+        const text = await response.text();
+        allTools = parseKitToml(text);
+        renderTools(allTools);
+      } catch (err) {
+        statusEl.innerHTML =
+          "No se pudo cargar <code>kit.toml</code>. Si estás en local, ábrelo con un servidor web (ej. <code>python3 -m http.server</code> o Live Server).";
+        console.error(err);
+      }
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = allTools.filter(
+        (t) =>
+          (t.name && t.name.toLowerCase().includes(q)) ||
+          (t.desc && t.desc.toLowerCase().includes(q))
+      );
+      renderTools(filtered);
+    });
+
+    init();
+  </script>
+</body>
+</html>
