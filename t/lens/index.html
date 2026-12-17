@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nano Lens · Nano Tools</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-2: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #8B5CF6;
+      --accent-hover: #7c3aed;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --surface: #181b23;
+        --surface-2: #12151c;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #262b36;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .lens-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.35rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+    }
+
+    .dropzone p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.35rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select,
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select {
+      width: auto;
+      padding: 0.55rem 0.8rem;
+    }
+
+    input[type="text"] {
+      padding: 0.8rem 1rem;
+    }
+
+    textarea {
+      min-height: 160px;
+      padding: 0.9rem 1rem;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 12px;
+      object-fit: contain;
+      align-self: center;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    .status-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 1.25rem;
+    }
+
+    .camera-box {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .camera-box.active {
+      display: flex;
+    }
+
+    video {
+      width: 100%;
+      max-height: 320px;
+      border-radius: 12px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .result-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .result-text {
+      word-break: break-word;
+      font-size: 0.95rem;
+    }
+
+    .qr-output {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 0;
+    }
+
+    #qrContainer {
+      background: #ffffff;
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      min-height: 180px;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .actions-inline {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 560px) {
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="lens-badge">L</div>
+        <h1>Nano Lens</h1>
+      </div>
+      <a class="back-link" href="../../index.html">← Volver a Nano Tools</a>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="ocr" role="tab">Detectar texto (OCR)</button>
+      <button class="tab-btn" data-tab="scan" role="tab">Escanear QR</button>
+      <button class="tab-btn" data-tab="create" role="tab">Crear QR</button>
+    </div>
+
+    <section id="panel-ocr" class="panel active">
+      <div id="ocrDropzone" class="dropzone">
+        <strong>Suelta una imagen aquí, haz clic para elegir o pega con Ctrl+V</strong>
+        <p>El texto se extrae localmente en tu navegador con Tesseract.js</p>
+        <input type="file" id="ocrFileInput" accept="image/*" hidden />
+      </div>
+
+      <img id="ocrPreview" class="preview-img" alt="Vista previa para OCR" />
+
+      <div class="controls-row">
+        <label>
+          Idioma:
+          <select id="ocrLang">
+            <option value="spa">Español (spa)</option>
+            <option value="eng">Inglés (eng)</option>
+            <option value="por">Portugués (por)</option>
+            <option value="fra">Francés (fra)</option>
+          </select>
+        </label>
+        <button id="runOcrBtn" class="btn" disabled>Extraer texto</button>
+      </div>
+
+      <p id="ocrStatus" class="status-line"></p>
+
+      <textarea id="ocrResult" placeholder="Aquí aparecerá el texto detectado..."></textarea>
+
+      <div class="actions-inline">
+        <button id="copyOcrBtn" class="btn btn-secondary">Copiar texto</button>
+        <button id="clearOcrBtn" class="btn btn-secondary">Limpiar</button>
+      </div>
+    </section>
+
+    <section id="panel-scan" class="panel">
+      <div class="actions-inline">
+        <button id="toggleCamBtn" class="btn">Activar cámara</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          Subir imagen QR
+          <input type="file" id="qrFileInput" accept="image/*" hidden />
+        </label>
+      </div>
+
+      <div id="cameraBox" class="camera-box">
+        <video id="qrVideo" playsinline muted></video>
+        <p class="status-line">Apunta la cámara hacia un código QR...</p>
+      </div>
+
+      <p id="qrScanStatus" class="status-line">Listo para escanear desde cámara o imagen.</p>
+
+      <div class="result-box">
+        <strong>Contenido detectado:</strong>
+        <div id="qrScanResult" class="result-text">Ningún código QR detectado todavía.</div>
+        <div class="actions-inline">
+          <button id="copyQrBtn" class="btn btn-secondary" disabled>Copiar</button>
+          <a id="openQrLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Abrir enlace</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-create" class="panel">
+      <label for="qrInput"><strong>Texto o enlace (URL) para generar el QR</strong></label>
+      <input
+        type="text"
+        id="qrInput"
+        placeholder="Ej. https://ejemplo.com o cualquier texto..."
+      />
+
+      <div class="actions-inline">
+        <button id="generateQrBtn" class="btn">Generar QR</button>
+        <button id="downloadQrBtn" class="btn btn-secondary" disabled>Descargar PNG</button>
+      </div>
+
+      <div class="qr-output">
+        <div id="qrContainer">
+          <span class="status-line">Tu QR aparecerá aquí</span>
+        </div>
+        <p id="qrCreateStatus" class="status-line"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
+  <script>
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = {
+      ocr: document.getElementById("panel-ocr"),
+      scan: document.getElementById("panel-scan"),
+      create: document.getElementById("panel-create"),
+    };
+
+    let activeTab = "ocr";
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        activeTab = target;
+
+        tabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        Object.entries(panels).forEach(([key, el]) => {
+          el.classList.toggle("active", key === target);
+        });
+
+        if (target !== "scan") {
+          stopCamera();
+        }
+      });
+    });
+
+    const ocrDropzone = document.getElementById("ocrDropzone");
+    const ocrFileInput = document.getElementById("ocrFileInput");
+    const ocrPreview = document.getElementById("ocrPreview");
+    const ocrLang = document.getElementById("ocrLang");
+    const runOcrBtn = document.getElementById("runOcrBtn");
+    const ocrStatus = document.getElementById("ocrStatus");
+    const ocrResult = document.getElementById("ocrResult");
+    const copyOcrBtn = document.getElementById("copyOcrBtn");
+    const clearOcrBtn = document.getElementById("clearOcrBtn");
+
+    let currentOcrImage = null;
+
+    function loadOcrImage(fileOrDataUrl) {
+      if (!fileOrDataUrl) return;
+      const url = typeof fileOrDataUrl === "string"
+        ? fileOrDataUrl
+        : URL.createObjectURL(fileOrDataUrl);
+
+      currentOcrImage = url;
+      ocrPreview.src = url;
+      ocrPreview.style.display = "block";
+      runOcrBtn.disabled = false;
+      ocrStatus.textContent = "Imagen lista. Pulsa «Extraer texto».";
+    }
+
+    ocrDropzone.addEventListener("click", () => ocrFileInput.click());
+    ocrFileInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) loadOcrImage(e.target.files[0]);
+    });
+
+    ocrDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      ocrDropzone.classList.add("dragover");
+    });
+    ocrDropzone.addEventListener("dragleave", () => ocrDropzone.classList.remove("dragover"));
+    ocrDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      ocrDropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) loadOcrImage(file);
+    });
+
+    window.addEventListener("paste", (e) => {
+      if (activeTab !== "ocr") return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          loadOcrImage(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    runOcrBtn.addEventListener("click", async () => {
+      if (!currentOcrImage || typeof Tesseract === "undefined") return;
+
+      runOcrBtn.disabled = true;
+      ocrStatus.textContent = "Iniciando motor OCR (la primera vez puede tardar unos segundos)...";
+
+      try {
+        const worker = await Tesseract.createWorker(ocrLang.value, 1, {
+          logger: (m) => {
+            if (m.status === "recognizing text") {
+              const pct = Math.round((m.progress || 0) * 100);
+              ocrStatus.textContent = `Reconociendo texto: ${pct}%`;
+            } else if (m.status) {
+              ocrStatus.textContent = `Estado: ${m.status}`;
+            }
+          },
+        });
+
+        const { data } = await worker.recognize(currentOcrImage);
+        ocrResult.value = (data.text || "").trim();
+        await worker.terminate();
+        ocrStatus.textContent = ocrResult.value
+          ? "Texto extraído correctamente."
+          : "No se detectó texto legible en la imagen.";
+      } catch (err) {
+        console.error(err);
+        ocrStatus.textContent = "Error al procesar la imagen con OCR.";
+      } finally {
+        runOcrBtn.disabled = false;
+      }
+    });
+
+    copyOcrBtn.addEventListener("click", async () => {
+      if (!ocrResult.value) return;
+      await navigator.clipboard.writeText(ocrResult.value);
+      ocrStatus.textContent = "Texto copiado al portapapeles.";
+    });
+
+    clearOcrBtn.addEventListener("click", () => {
+      ocrResult.value = "";
+      ocrStatus.textContent = "";
+    });
+
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+    const qrFileInput = document.getElementById("qrFileInput");
+    const cameraBox = document.getElementById("cameraBox");
+    const qrVideo = document.getElementById("qrVideo");
+    const qrScanStatus = document.getElementById("qrScanStatus");
+    const qrScanResult = document.getElementById("qrScanResult");
+    const copyQrBtn = document.getElementById("copyQrBtn");
+    const openQrLink = document.getElementById("openQrLink");
+
+    const scanCanvas = document.createElement("canvas");
+    const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+
+    let cameraStream = null;
+    let scanRafId = null;
+
+    function handleQrFound(rawText) {
+      qrScanResult.textContent = rawText;
+      copyQrBtn.disabled = false;
+      qrScanStatus.textContent = "¡Código QR detectado!";
+
+      if (/^https?:\/\//i.test(rawText.trim())) {
+        openQrLink.href = rawText.trim();
+        openQrLink.style.display = "inline-flex";
+      } else {
+        openQrLink.style.display = "none";
+      }
+    }
+
+    function tickCameraScan() {
+      if (!cameraStream || qrVideo.readyState !== qrVideo.HAVE_ENOUGH_DATA) {
+        scanRafId = requestAnimationFrame(tickCameraScan);
+        return;
+      }
+
+      scanCanvas.width = qrVideo.videoWidth;
+      scanCanvas.height = qrVideo.videoHeight;
+      scanCtx.drawImage(qrVideo, 0, 0, scanCanvas.width, scanCanvas.height);
+
+      const imageData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+      const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+      if (code && code.data) {
+        handleQrFound(code.data);
+      }
+
+      scanRafId = requestAnimationFrame(tickCameraScan);
+    }
+
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false,
+        });
+        qrVideo.srcObject = cameraStream;
+        await qrVideo.play();
+        cameraBox.classList.add("active");
+        toggleCamBtn.textContent = "Detener cámara";
+        qrScanStatus.textContent = "Cámara activa.";
+        scanRafId = requestAnimationFrame(tickCameraScan);
+      } catch (err) {
+        console.error(err);
+        qrScanStatus.textContent = "No se pudo acceder a la cámara (revisa permisos o usa HTTPS/localhost).";
+      }
+    }
+
+    function stopCamera() {
+      if (scanRafId) cancelAnimationFrame(scanRafId);
+      scanRafId = null;
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      cameraBox.classList.remove("active");
+      toggleCamBtn.textContent = "Activar cámara";
+    }
+
+    toggleCamBtn.addEventListener("click", () => {
+      if (cameraStream) stopCamera();
+      else startCamera();
+    });
+
+    qrFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const img = new Image();
+      img.onload = () => {
+        scanCanvas.width = img.width;
+        scanCanvas.height = img.height;
+        scanCtx.drawImage(img, 0, 0);
+        const imageData = scanCtx.getImageData(0, 0, img.width, img.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+        if (code && code.data) {
+          handleQrFound(code.data);
+        } else {
+          qrScanStatus.textContent = "No se encontró ningún código QR en la imagen.";
+        }
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    copyQrBtn.addEventListener("click", async () => {
+      const text = qrScanResult.textContent;
+      if (!text || text === "Ningún código QR detectado todavía.") return;
+      await navigator.clipboard.writeText(text);
+      qrScanStatus.textContent = "Contenido del QR copiado.";
+    });
+
+    const qrInput = document.getElementById("qrInput");
+    const generateQrBtn = document.getElementById("generateQrBtn");
+    const downloadQrBtn = document.getElementById("downloadQrBtn");
+    const qrContainer = document.getElementById("qrContainer");
+    const qrCreateStatus = document.getElementById("qrCreateStatus");
+
+    let lastQrDataUrl = null;
+
+    function buildQrCode() {
+      const value = qrInput.value.trim();
+      if (!value) {
+        qrCreateStatus.textContent = "Escribe un texto o enlace antes de generar el QR.";
+        return;
+      }
+
+      if (typeof qrcode === "undefined") {
+        qrCreateStatus.textContent = "No se pudo cargar la librería de generación QR.";
+        return;
+      }
+
+      const qr = qrcode(0, "M");
+      qr.addData(value);
+      qr.make();
+
+      const cellSize = 6;
+      const margin = 16;
+      const count = qr.getModuleCount();
+      const size = count * cellSize + margin * 2;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.fillStyle = "#111827";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              margin + c * cellSize,
+              margin + r * cellSize,
+              cellSize,
+              cellSize
+            );
+          }
+        }
+      }
+
+      lastQrDataUrl = canvas.toDataURL("image/png");
+      qrContainer.innerHTML = `<img src="${lastQrDataUrl}" alt="Código QR generado" width="${size}" height="${size}" style="max-width:220px;height:auto;display:block;" />`;
+      downloadQrBtn.disabled = false;
+      qrCreateStatus.textContent = "QR generado. Ya puedes descargarlo en PNG.";
+    }
+
+    generateQrBtn.addEventListener("click", buildQrCode);
+    qrInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") buildQrCode();
+    });
+
+    downloadQrBtn.addEventListener("click", () => {
+      if (!lastQrDataUrl) return;
+      const link = document.createElement("a");
+      link.download = "nano-lens-qr.png";
+      link.href = lastQrDataUrl;
+      link.click();
+    });
+  </script>
+</body>
+</html>
